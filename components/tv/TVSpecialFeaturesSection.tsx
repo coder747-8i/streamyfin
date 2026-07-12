@@ -78,6 +78,7 @@ const FeatureCard: React.FC<{
     <Pressable onPress={onPress} onFocus={handleFocus} onBlur={handleBlur}>
       <Animated.View style={[animatedStyle, { width: scaleSize(280) }]}>
         <View
+          pointerEvents='none'
           style={{
             width: "100%",
             aspectRatio: 16 / 9,
@@ -96,7 +97,7 @@ const FeatureCard: React.FC<{
               contentFit='cover'
             />
           )}
-          <WatchedIndicator item={feature} />
+          <WatchedIndicator item={feature} includeVideoType />
         </View>
         <Text
           style={{

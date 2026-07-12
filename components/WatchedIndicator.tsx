@@ -3,15 +3,26 @@ import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
 import type React from "react";
 import { Platform, View } from "react-native";
 
-export const WatchedIndicator: React.FC<{ item: BaseItemDto }> = ({ item }) => {
+interface Props {
+  item: BaseItemDto;
+  /** Also treat "Video" items (e.g. special features/extras) as eligible.
+   * Off by default so it doesn't affect Home Videos or other Video-typed
+   * content shown elsewhere via the same posters. */
+  includeVideoType?: boolean;
+}
+
+export const WatchedIndicator: React.FC<Props> = ({
+  item,
+  includeVideoType = false,
+}) => {
+  const eligibleType =
+    item.Type === "Movie" ||
+    item.Type === "Episode" ||
+    (includeVideoType && item.Type === "Video");
+
   if (Platform.isTV) {
     // TV: Show white checkmark when watched
-    if (
-      item.UserData?.Played &&
-      (item.Type === "Movie" ||
-        item.Type === "Episode" ||
-        item.Type === "Video")
-    ) {
+    if (item.UserData?.Played && eligibleType) {
       return (
         <View
           style={{
@@ -36,12 +47,9 @@ export const WatchedIndicator: React.FC<{ item: BaseItemDto }> = ({ item }) => {
   // Mobile: Show purple triangle for unwatched
   return (
     <>
-      {item.UserData?.Played === false &&
-        (item.Type === "Movie" ||
-          item.Type === "Episode" ||
-          item.Type === "Video") && (
-          <View className='bg-purple-600 w-8 h-8 absolute -top-4 -right-4 rotate-45' />
-        )}
+      {item.UserData?.Played === false && eligibleType && (
+        <View className='bg-purple-600 w-8 h-8 absolute -top-4 -right-4 rotate-45' />
+      )}
     </>
   );
 };

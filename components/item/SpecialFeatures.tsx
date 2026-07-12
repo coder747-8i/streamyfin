@@ -49,14 +49,17 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
         keyExtractor={(i, idx) => i.Id?.toString() || idx.toString()}
         renderItem={(feature: BaseItemDto) => (
           <TouchableItemRouter item={feature} className='flex flex-col w-44'>
-            <View className='w-44 aspect-video rounded-lg overflow-hidden border border-neutral-800'>
+            <View
+              pointerEvents='none'
+              className='w-44 aspect-video rounded-lg overflow-hidden border border-neutral-800'
+            >
               <ItemImage
                 item={feature}
                 variant='Primary'
                 style={{ width: "100%", height: "100%" }}
                 contentFit='cover'
               />
-              <WatchedIndicator item={feature} />
+              <WatchedIndicator item={feature} includeVideoType />
             </View>
             <Text className='mt-2' numberOfLines={1}>
               {feature.Name}
