@@ -8,7 +8,9 @@ export const WatchedIndicator: React.FC<{ item: BaseItemDto }> = ({ item }) => {
     // TV: Show white checkmark when watched
     if (
       item.UserData?.Played &&
-      (item.Type === "Movie" || item.Type === "Episode")
+      (item.Type === "Movie" ||
+        item.Type === "Episode" ||
+        item.Type === "Video")
     ) {
       return (
         <View
@@ -35,7 +37,9 @@ export const WatchedIndicator: React.FC<{ item: BaseItemDto }> = ({ item }) => {
   return (
     <>
       {item.UserData?.Played === false &&
-        (item.Type === "Movie" || item.Type === "Episode") && (
+        (item.Type === "Movie" ||
+          item.Type === "Episode" ||
+          item.Type === "Video") && (
           <View className='bg-purple-600 w-8 h-8 absolute -top-4 -right-4 rotate-45' />
         )}
     </>

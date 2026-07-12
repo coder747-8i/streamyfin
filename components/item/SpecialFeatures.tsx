@@ -9,6 +9,7 @@ import { HorizontalScroll } from "@/components/common/HorizontalScroll";
 import { ItemImage } from "@/components/common/ItemImage";
 import { Text } from "@/components/common/Text";
 import { TouchableItemRouter } from "@/components/common/TouchableItemRouter";
+import { WatchedIndicator } from "@/components/WatchedIndicator";
 import { apiAtom, userAtom } from "@/providers/JellyfinProvider";
 import { runtimeTicksToMinutes } from "@/utils/time";
 
@@ -55,6 +56,7 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
                 style={{ width: "100%", height: "100%" }}
                 contentFit='cover'
               />
+              <WatchedIndicator item={feature} />
             </View>
             <Text className='mt-2' numberOfLines={1}>
               {feature.Name}

@@ -57,8 +57,6 @@ export type { TVSeriesSeasonCardProps } from "./TVSeriesSeasonCard";
 export { TVSeriesSeasonCard } from "./TVSeriesSeasonCard";
 export type { TVSkipSegmentCardProps } from "./TVSkipSegmentCard";
 export { TVSkipSegmentCard } from "./TVSkipSegmentCard";
-export type { TVSpecialFeatureCardProps } from "./TVSpecialFeatureCard";
-export { TVSpecialFeatureCard } from "./TVSpecialFeatureCard";
 export type { TVSpecialFeaturesSectionProps } from "./TVSpecialFeaturesSection";
 export { TVSpecialFeaturesSection } from "./TVSpecialFeaturesSection";
 export type { TVSubtitleResultCardProps } from "./TVSubtitleResultCard";

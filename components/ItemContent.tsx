@@ -28,7 +28,6 @@ import * as ScreenOrientation from "@/packages/expo-screen-orientation";
 import { apiAtom, userAtom } from "@/providers/JellyfinProvider";
 import { useOfflineMode } from "@/providers/OfflineModeProvider";
 import { useSettings } from "@/utils/atoms/settings";
-import { SPECIAL_FEATURES_ENABLED } from "@/utils/featureFlags";
 import { getLogoImageUrlById } from "@/utils/jellyfin/image/getLogoImageUrlById";
 import { AddToFavorites } from "./AddToFavorites";
 import { AddToWatchlist } from "./AddToWatchlist";
@@ -276,7 +275,7 @@ const ItemContentMobile: React.FC<ItemContentProps> = ({
                 <CurrentSeries item={item} className='mb-2' />
               )}
 
-              {!isOffline && SPECIAL_FEATURES_ENABLED && (
+              {!isOffline && (
                 <SpecialFeatures itemId={item.Id} className='mb-2' />
               )}
 

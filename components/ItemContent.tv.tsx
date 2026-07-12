@@ -55,7 +55,6 @@ import { useOfflineMode } from "@/providers/OfflineModeProvider";
 import { getSubtitlesForItem } from "@/utils/atoms/downloadedSubtitles";
 import { useSettings } from "@/utils/atoms/settings";
 import type { TVOptionItem } from "@/utils/atoms/tvOptionModal";
-import { SPECIAL_FEATURES_ENABLED } from "@/utils/featureFlags";
 import { getLogoImageUrlById } from "@/utils/jellyfin/image/getLogoImageUrlById";
 import { getPrimaryImageUrlById } from "@/utils/jellyfin/image/getPrimaryImageUrlById";
 import { formatDuration, runtimeTicksToMinutes } from "@/utils/time";
@@ -119,8 +118,7 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
         item?.Type === "Episode",
     });
 
-    // Fetch special features (extras/featurettes) - gated behind an
-    // experimental setting until verified on tvOS.
+    // Fetch special features (extras/featurettes)
     const { data: specialFeatures = [] } = useQuery<BaseItemDto[]>({
       queryKey: ["specialFeatures", item?.Id],
       queryFn: async () => {
@@ -131,11 +129,8 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
         });
         return response.data || [];
       },
-      enabled: !!api && !!user?.Id && !!item?.Id && SPECIAL_FEATURES_ENABLED,
+      enabled: !!api && !!user?.Id && !!item?.Id,
     });
-
-    const [_firstSpecialFeatureRef, setFirstSpecialFeatureRef] =
-      useState<View | null>(null);
 
     const handleSpecialFeaturePress = useCallback(
       (feature: BaseItemDto) => {
@@ -959,16 +954,12 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
               onSeasonPress={handleSeasonPress}
             />
 
-            {/* Special Features - experimental, gated behind settings toggle */}
-            {SPECIAL_FEATURES_ENABLED && (
-              <TVSpecialFeaturesSection
-                features={specialFeatures}
-                apiBasePath={api?.basePath}
-                onFeaturePress={handleSpecialFeaturePress}
-                firstFeatureRefSetter={setFirstSpecialFeatureRef}
-                horizontalPadding={insets.left + 80}
-              />
-            )}
+            <TVSpecialFeaturesSection
+              features={specialFeatures}
+              apiBasePath={api?.basePath}
+              onFeaturePress={handleSpecialFeaturePress}
+              horizontalPadding={insets.left + 80}
+            />
 
             {/* Visual Cast Section - Movies/Series/Episodes with circular actor cards */}
             {showVisualCast && (
