@@ -38,6 +38,7 @@ import {
   TVProgressBar,
   TVRefreshButton,
   TVSeriesNavigation,
+  TVSpecialFeaturesSection,
   TVTechnicalDetails,
 } from "@/components/tv";
 import type { Track } from "@/components/video-player/controls/types";
@@ -54,6 +55,7 @@ import { useOfflineMode } from "@/providers/OfflineModeProvider";
 import { getSubtitlesForItem } from "@/utils/atoms/downloadedSubtitles";
 import { useSettings } from "@/utils/atoms/settings";
 import type { TVOptionItem } from "@/utils/atoms/tvOptionModal";
+import { SPECIAL_FEATURES_ENABLED } from "@/utils/featureFlags";
 import { getLogoImageUrlById } from "@/utils/jellyfin/image/getLogoImageUrlById";
 import { getPrimaryImageUrlById } from "@/utils/jellyfin/image/getPrimaryImageUrlById";
 import { formatDuration, runtimeTicksToMinutes } from "@/utils/time";
@@ -116,6 +118,32 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
         !!item?.SeasonId &&
         item?.Type === "Episode",
     });
+
+    // Fetch special features (extras/featurettes) - gated behind an
+    // experimental setting until verified on tvOS.
+    const { data: specialFeatures = [] } = useQuery<BaseItemDto[]>({
+      queryKey: ["specialFeatures", item?.Id],
+      queryFn: async () => {
+        if (!api || !user?.Id || !item?.Id) return [];
+        const response = await getUserLibraryApi(api).getSpecialFeatures({
+          itemId: item.Id,
+          userId: user.Id,
+        });
+        return response.data || [];
+      },
+      enabled: !!api && !!user?.Id && !!item?.Id && SPECIAL_FEATURES_ENABLED,
+    });
+
+    const [_firstSpecialFeatureRef, setFirstSpecialFeatureRef] =
+      useState<View | null>(null);
+
+    const handleSpecialFeaturePress = useCallback(
+      (feature: BaseItemDto) => {
+        const navigation = getItemNavigation(feature, "(home)");
+        router.push(navigation as any);
+      },
+      [router],
+    );
 
     const [selectedOptions, setSelectedOptions] = useState<
       SelectedOptions | undefined
@@ -930,6 +958,17 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
               onSeriesPress={handleSeriesPress}
               onSeasonPress={handleSeasonPress}
             />
+
+            {/* Special Features - experimental, gated behind settings toggle */}
+            {SPECIAL_FEATURES_ENABLED && (
+              <TVSpecialFeaturesSection
+                features={specialFeatures}
+                apiBasePath={api?.basePath}
+                onFeaturePress={handleSpecialFeaturePress}
+                firstFeatureRefSetter={setFirstSpecialFeatureRef}
+                horizontalPadding={insets.left + 80}
+              />
+            )}
 
             {/* Visual Cast Section - Movies/Series/Episodes with circular actor cards */}
             {showVisualCast && (

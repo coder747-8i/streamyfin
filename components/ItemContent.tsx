@@ -12,6 +12,7 @@ import { type Bitrate } from "@/components/BitrateSelector";
 import { ItemImage } from "@/components/common/ItemImage";
 import { DownloadSingleItem } from "@/components/DownloadItem";
 import { ItemPeopleSections } from "@/components/item/ItemPeopleSections";
+import { SpecialFeatures } from "@/components/item/SpecialFeatures";
 import { MediaSourceButton } from "@/components/MediaSourceButton";
 import { OverviewText } from "@/components/OverviewText";
 import { ParallaxScrollView } from "@/components/ParallaxPage";
@@ -27,6 +28,7 @@ import * as ScreenOrientation from "@/packages/expo-screen-orientation";
 import { apiAtom, userAtom } from "@/providers/JellyfinProvider";
 import { useOfflineMode } from "@/providers/OfflineModeProvider";
 import { useSettings } from "@/utils/atoms/settings";
+import { SPECIAL_FEATURES_ENABLED } from "@/utils/featureFlags";
 import { getLogoImageUrlById } from "@/utils/jellyfin/image/getLogoImageUrlById";
 import { AddToFavorites } from "./AddToFavorites";
 import { AddToWatchlist } from "./AddToWatchlist";
@@ -272,6 +274,10 @@ const ItemContentMobile: React.FC<ItemContentProps> = ({
             <>
               {item.Type === "Episode" && !isOffline && (
                 <CurrentSeries item={item} className='mb-2' />
+              )}
+
+              {!isOffline && SPECIAL_FEATURES_ENABLED && (
+                <SpecialFeatures itemId={item.Id} className='mb-2' />
               )}
 
               <ItemPeopleSections item={item} />
