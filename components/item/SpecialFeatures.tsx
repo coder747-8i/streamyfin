@@ -3,13 +3,14 @@ import { getUserLibraryApi } from "@jellyfin/sdk/lib/utils/api";
 import { useQuery } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import type React from "react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { View, type ViewProps } from "react-native";
+import { TouchableOpacity, View, type ViewProps } from "react-native";
 import { HorizontalScroll } from "@/components/common/HorizontalScroll";
 import { ItemImage } from "@/components/common/ItemImage";
 import { Text } from "@/components/common/Text";
-import { TouchableItemRouter } from "@/components/common/TouchableItemRouter";
 import { WatchedIndicator } from "@/components/WatchedIndicator";
+import useRouter from "@/hooks/useAppRouter";
 import { apiAtom, userAtom } from "@/providers/JellyfinProvider";
 import { runtimeTicksToMinutes } from "@/utils/time";
 
@@ -21,6 +22,7 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
   const [api] = useAtom(apiAtom);
   const [user] = useAtom(userAtom);
   const { t } = useTranslation();
+  const router = useRouter();
 
   const { data: specialFeatures } = useQuery<BaseItemDto[]>({
     queryKey: ["specialFeatures", itemId],
@@ -33,8 +35,25 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
       return response.data || [];
     },
     enabled: !!api && !!user?.Id && !!itemId,
-    staleTime: Number.POSITIVE_INFINITY,
   });
+
+  const playFeature = useCallback(
+    (feature: BaseItemDto) => {
+      if (!feature.Id) return;
+      const queryParams = new URLSearchParams({
+        itemId: feature.Id,
+        audioIndex: "",
+        subtitleIndex: "",
+        mediaSourceId: "",
+        bitrateValue: "",
+        playbackPosition:
+          feature.UserData?.PlaybackPositionTicks?.toString() ?? "0",
+        offline: "false",
+      });
+      router.push(`/player/direct-player?${queryParams.toString()}`);
+    },
+    [router],
+  );
 
   if (!specialFeatures || specialFeatures.length === 0) return null;
 
@@ -48,7 +67,10 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
         height={150}
         keyExtractor={(i, idx) => i.Id?.toString() || idx.toString()}
         renderItem={(feature: BaseItemDto) => (
-          <TouchableItemRouter item={feature} className='flex flex-col w-44'>
+          <TouchableOpacity
+            onPress={() => playFeature(feature)}
+            className='flex flex-col w-44'
+          >
             <View
               pointerEvents='none'
               className='w-44 aspect-video rounded-lg overflow-hidden border border-neutral-800'
@@ -69,7 +91,7 @@ export const SpecialFeatures: React.FC<Props> = ({ itemId, ...props }) => {
                 {runtimeTicksToMinutes(feature.RunTimeTicks)}
               </Text>
             ) : null}
-          </TouchableItemRouter>
+          </TouchableOpacity>
         )}
       />
     </View>

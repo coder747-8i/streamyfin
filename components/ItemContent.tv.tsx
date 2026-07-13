@@ -134,8 +134,20 @@ export const ItemContentTV: React.FC<ItemContentTVProps> = React.memo(
 
     const handleSpecialFeaturePress = useCallback(
       (feature: BaseItemDto) => {
-        const navigation = getItemNavigation(feature, "(home)");
-        router.push(navigation as any);
+        if (!feature.Id) return;
+
+        const queryParams = new URLSearchParams({
+          itemId: feature.Id,
+          audioIndex: "",
+          subtitleIndex: "",
+          mediaSourceId: "",
+          bitrateValue: "",
+          playbackPosition:
+            feature.UserData?.PlaybackPositionTicks?.toString() ?? "0",
+          offline: "false",
+        });
+
+        router.push(`/player/direct-player?${queryParams.toString()}`);
       },
       [router],
     );

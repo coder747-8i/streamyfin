@@ -22,6 +22,7 @@ export function useInvalidatePlaybackProgressCache() {
       ["seasons"],
       ["home"],
       ["downloadedItems"],
+      ["specialFeatures"],
     ];
 
     // We Invalidate all the queries to the latest server versions
